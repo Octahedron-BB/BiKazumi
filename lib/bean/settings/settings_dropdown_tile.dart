@@ -54,6 +54,7 @@ class _SettingsDropdownTileState<T> extends State<SettingsDropdownTile<T>> {
             KazumiMenuItem(
               label: entry.value,
               selected: entry.key == widget.value,
+              autofocus: entry.key == widget.value,
               leadingIcon: widget.icons[entry.key] == null
                   ? null
                   : Icon(widget.icons[entry.key]),

@@ -161,26 +161,33 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
                             ...colorThemes.map(
                               (e) {
                                 final index = colorThemes.indexOf(e);
-                                return GestureDetector(
+                                final isSelected = e['color']
+                                            .value
+                                            .toRadixString(16) ==
+                                        defaultThemeColor ||
+                                    (defaultThemeColor == 'default' &&
+                                        index == 0);
+                                return InkWell(
+                                  autofocus: isSelected,
+                                  borderRadius: BorderRadius.circular(12),
                                   onTap: () {
                                     index == 0
                                         ? resetTheme()
                                         : setTheme(e['color']);
                                     KazumiDialog.dismiss();
                                   },
-                                  child: Column(
-                                    children: [
-                                      PaletteCard(
-                                        color: e['color'],
-                                        selected: (e['color']
-                                                    .value
-                                                    .toRadixString(16) ==
-                                                defaultThemeColor ||
-                                            (defaultThemeColor == 'default' &&
-                                                index == 0)),
-                                      ),
-                                      Text(e['label']),
-                                    ],
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(4),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        PaletteCard(
+                                          color: e['color'],
+                                          selected: isSelected,
+                                        ),
+                                        Text(e['label']),
+                                      ],
+                                    ),
                                   ),
                                 );
                               },

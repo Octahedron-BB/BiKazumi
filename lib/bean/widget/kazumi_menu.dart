@@ -72,6 +72,7 @@ class KazumiMenuItem extends StatelessWidget {
     this.selected,
     this.destructive = false,
     this.requestFocusOnHover = true,
+    this.autofocus = false,
   });
 
   final String label;
@@ -82,6 +83,7 @@ class KazumiMenuItem extends StatelessWidget {
   final bool? selected;
   final bool destructive;
   final bool requestFocusOnHover;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +99,7 @@ class KazumiMenuItem extends StatelessWidget {
             (states) => states.contains(WidgetState.disabled) ? null : color,
           );
     return MenuItemButton(
+      autofocus: autofocus,
       onPressed: onPressed,
       requestFocusOnHover: requestFocusOnHover,
       style: ButtonStyle(
