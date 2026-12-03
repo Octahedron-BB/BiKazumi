@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - tv-armv7
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 permissions:
