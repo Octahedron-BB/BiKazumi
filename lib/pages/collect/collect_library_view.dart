@@ -68,7 +68,6 @@ class _CollectLibraryViewState extends State<CollectLibraryView>
   @override
   void initState() {
     super.initState();
-    _selectedType.addListener(_libraryFocus.requestFocus);
   }
 
   @override

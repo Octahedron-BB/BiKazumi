@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:kazumi/utils/tv_focus_helper.dart';
 
 import 'package:kazumi/bean/widget/content_section.dart';
 import 'package:kazumi/bean/widget/split_list_row.dart';
@@ -279,31 +279,12 @@ class SettingsSliderTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Focus(
-            skipTraversal: true,
-            onKeyEvent: (node, event) {
-              if (event is KeyDownEvent || event is KeyRepeatEvent) {
-                if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-                  FocusScope.of(context).focusInDirection(TraversalDirection.up);
-                  return KeyEventResult.handled;
-                }
-                if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-                  FocusScope.of(context)
-                      .focusInDirection(TraversalDirection.down);
-                  return KeyEventResult.handled;
-                }
-              }
-              return KeyEventResult.ignored;
-            },
-            child: Slider(
-              value: value,
-              min: min,
-              max: max,
-              divisions: divisions,
-              showValueIndicator: ShowValueIndicator.never,
-              padding: EdgeInsets.zero,
-              onChanged: onChanged,
-            ),
+          _TvSettingsSlider(
+            value: value,
+            min: min,
+            max: max,
+            divisions: divisions,
+            onChanged: onChanged,
           ),
         ],
       ),
@@ -435,6 +416,52 @@ class SettingsTile<T> extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _TvSettingsSlider extends StatefulWidget {
+  const _TvSettingsSlider({
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.divisions,
+    required this.onChanged,
+  });
+
+  final double value;
+  final double min;
+  final double max;
+  final int? divisions;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_TvSettingsSlider> createState() => _TvSettingsSliderState();
+}
+
+class _TvSettingsSliderState extends State<_TvSettingsSlider> {
+  final _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TvVerticalArrowTraversal(
+      focusNode: _focusNode,
+      child: Slider(
+        focusNode: _focusNode,
+        value: widget.value,
+        min: widget.min,
+        max: widget.max,
+        divisions: widget.divisions,
+        showValueIndicator: ShowValueIndicator.never,
+        padding: EdgeInsets.zero,
+        onChanged: widget.onChanged,
       ),
     );
   }

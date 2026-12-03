@@ -9,6 +9,7 @@ import 'package:kazumi/modules/bangumi/sync_priority.dart';
 import 'package:kazumi/pages/settings/sync/sync_settings_widgets.dart';
 import 'package:kazumi/services/storage/storage.dart';
 import 'package:kazumi/services/sync/bangumi_sync_service.dart';
+import 'package:kazumi/utils/tv_focus_helper.dart';
 
 enum _BangumiAction { verify, connect, sync }
 
@@ -21,6 +22,7 @@ class BangumiSyncPage extends StatefulWidget {
 
 class _BangumiSyncPageState extends State<BangumiSyncPage> {
   final _tokenController = TextEditingController();
+  final _tokenFocus = FocusNode();
   final _bangumi = BangumiSyncService();
   bool _passwordVisible = false;
   _BangumiAction? _action;
@@ -41,6 +43,7 @@ class _BangumiSyncPageState extends State<BangumiSyncPage> {
 
   @override
   void dispose() {
+    _tokenFocus.dispose();
     _tokenController.dispose();
     super.dispose();
   }
@@ -314,8 +317,11 @@ class _BangumiSyncPageState extends State<BangumiSyncPage> {
                   : '使用 Access Token 授权'),
           children: [
             const SizedBox(height: 12),
-            TextField(
-              controller: _tokenController,
+            TvVerticalArrowTraversal(
+              focusNode: _tokenFocus,
+              child: TextField(
+                focusNode: _tokenFocus,
+                controller: _tokenController,
               enabled: !_busy,
               obscureText: !_passwordVisible,
               autocorrect: false,

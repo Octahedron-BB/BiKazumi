@@ -6,6 +6,9 @@ on:
       - tv-armv7
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-armv7:
     runs-on: ubuntu-latest
@@ -30,6 +33,22 @@ jobs:
         with:
           channel: stable
 
+      - name: Configure release signing if secrets exist
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+            printf "storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=release.keystore\n" \
+              "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
+            echo "Configured persistent release signing."
+          else
+            echo "No release keystore secrets found; falling back to debug signing."
+          fi
+
       - name: Get Flutter dependencies
         run: flutter pub get
 
@@ -39,8 +58,28 @@ jobs:
       - name: Build Flutter for Android armv7
         run: flutter build apk --split-per-abi --target-platform android-arm
 
-      - name: Upload armv7 APK
+      - name: Rename APK for in-app auto-updater
+        run: |
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk build/app/outputs/flutter-apk/Kazumi_android_armv7.apk
+
+      - name: Upload armv7 APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Kazumi_armv7_apk
-          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          path: build/app/outputs/flutter-apk/Kazumi_android_armv7.apk
+
+      - name: Publish or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | head -n1 | sed 's/version: //; s/+.*//' | tr -d '[:space:]')
+          TAG="v${VERSION}"
+          APK="build/app/outputs/flutter-apk/Kazumi_android_armv7.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --target tv-armv7 \
+              --title "BiKazumi ${TAG} (TV armv7)" \
+              --notes "Google TV 32-bit armv7 适配版自动发布"
+          fi

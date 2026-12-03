@@ -8,6 +8,7 @@ import 'package:kazumi/pages/settings/sync/sync_settings_widgets.dart';
 import 'package:kazumi/services/logging/logger.dart';
 import 'package:kazumi/services/storage/storage.dart';
 import 'package:kazumi/services/sync/webdav.dart';
+import 'package:kazumi/utils/tv_focus_helper.dart';
 
 class WebDavServerPage extends StatefulWidget {
   const WebDavServerPage({super.key});
@@ -21,6 +22,9 @@ class _WebDavServerPageState extends State<WebDavServerPage> {
   final _url = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
+  final _urlFocus = FocusNode();
+  final _usernameFocus = FocusNode();
+  final _passwordFocus = FocusNode();
   bool _passwordVisible = false;
   bool _busy = false;
   bool _failed = false;
@@ -36,6 +40,9 @@ class _WebDavServerPageState extends State<WebDavServerPage> {
 
   @override
   void dispose() {
+    _urlFocus.dispose();
+    _usernameFocus.dispose();
+    _passwordFocus.dispose();
     _url.dispose();
     _username.dispose();
     _password.dispose();
@@ -92,8 +99,11 @@ class _WebDavServerPageState extends State<WebDavServerPage> {
                   child: Column(
                     spacing: 20,
                     children: [
-                      TextFormField(
-                        controller: _url,
+                      TvVerticalArrowTraversal(
+                        focusNode: _urlFocus,
+                        child: TextFormField(
+                          focusNode: _urlFocus,
+                          controller: _url,
                         enabled: !_busy,
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
@@ -114,8 +124,11 @@ class _WebDavServerPageState extends State<WebDavServerPage> {
                           return null;
                         },
                       ),
-                      TextFormField(
-                        controller: _username,
+                      TvVerticalArrowTraversal(
+                        focusNode: _usernameFocus,
+                        child: TextFormField(
+                          focusNode: _usernameFocus,
+                          controller: _username,
                         enabled: !_busy,
                         textInputAction: TextInputAction.next,
                         autocorrect: false,
@@ -124,8 +137,11 @@ class _WebDavServerPageState extends State<WebDavServerPage> {
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      TextFormField(
-                        controller: _password,
+                      TvVerticalArrowTraversal(
+                        focusNode: _passwordFocus,
+                        child: TextFormField(
+                          focusNode: _passwordFocus,
+                          controller: _password,
                         enabled: !_busy,
                         obscureText: !_passwordVisible,
                         autocorrect: false,
