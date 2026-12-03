@@ -348,6 +348,7 @@ class _BangumiSyncPageState extends State<BangumiSyncPage> {
                       : Icons.visibility_rounded),
                 ),
               ),
+              ),
             ),
             const SizedBox(height: 16),
             Wrap(

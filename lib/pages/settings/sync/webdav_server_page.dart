@@ -123,6 +123,7 @@ class _WebDavServerPageState extends State<WebDavServerPage> {
                           }
                           return null;
                         },
+                        ),
                       ),
                       TvVerticalArrowTraversal(
                         focusNode: _usernameFocus,
@@ -135,6 +136,7 @@ class _WebDavServerPageState extends State<WebDavServerPage> {
                         decoration: const InputDecoration(
                           labelText: '用户名',
                           border: OutlineInputBorder(),
+                        ),
                         ),
                       ),
                       TvVerticalArrowTraversal(
@@ -158,6 +160,7 @@ class _WebDavServerPageState extends State<WebDavServerPage> {
                                 ? Icons.visibility_off_rounded
                                 : Icons.visibility_rounded),
                           ),
+                        ),
                         ),
                       ),
                     ],
