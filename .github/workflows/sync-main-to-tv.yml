@@ -1,0 +1,65 @@
+name: Auto PR main to tv-armv7
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  create-sync-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check main vs tv-armv7 and create PR if needed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git fetch origin main tv-armv7
+          AHEAD_COUNT=$(git rev-list --count origin/tv-armv7..origin/main)
+          echo "Commits in main not yet in tv-armv7: $AHEAD_COUNT"
+          if [ "$AHEAD_COUNT" -eq 0 ]; then
+            echo "tv-armv7 is already up to date with main."
+            exit 0
+          fi
+
+          EXISTING_PR=$(gh pr list --base tv-armv7 --head main --state open --json number --jq 'length')
+          if [ "$EXISTING_PR" -gt 0 ]; then
+            echo "An open PR from main to tv-armv7 already exists."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B temp-merge-check origin/tv-armv7
+
+          CONFLICTS=""
+          if ! git merge --no-commit --no-ff origin/main; then
+            CONFLICTS=$(git diff --name-only --diff-filter=U || true)
+            git merge --abort || true
+          else
+            git merge --abort || true
+          fi
+
+          BODY="检测到 \`main\` 分支有 $AHEAD_COUNT 个新提交尚未合入 \`tv-armv7\`。"$'\n\n'
+          if [ -n "$CONFLICTS" ]; then
+            BODY="${BODY}⚠️ **检测到合并冲突**，以下文件需要手动解决后再合并："$'\n'
+            while IFS= read -r file; do
+              [ -n "$file" ] && BODY="${BODY}- \`${file}\`"$'\n'
+            done <<< "$CONFLICTS"
+          else
+            BODY="${BODY}✅ 无合并冲突，可以直接点击 **Merge pull request** 完成同步并触发编译。"
+          fi
+
+          gh pr create \
+            --base tv-armv7 \
+            --head main \
+            --title "chore: sync main into tv-armv7" \
+            --body "$BODY"
