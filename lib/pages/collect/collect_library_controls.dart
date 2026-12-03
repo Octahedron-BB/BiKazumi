@@ -38,7 +38,10 @@ class _CollectCategories extends StatelessWidget {
       unselectedLabelStyle: labelStyle,
       labelPadding: const EdgeInsets.symmetric(horizontal: 2),
       splashFactory: NoSplash.splashFactory,
-      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      overlayColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.focused)
+              ? colors.primary.withValues(alpha: 0.24)
+              : Colors.transparent),
       tabs: [
         for (final type in _collectCategories)
           Tab(

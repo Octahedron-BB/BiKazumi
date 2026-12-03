@@ -86,6 +86,13 @@ class StateActionButton extends StatelessWidget {
               ? RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(medium ? 12 : 8))
               : const StadiumBorder()),
+      side: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.focused)
+              ? BorderSide(
+                  color: Theme.of(context).colorScheme.primary,
+                  width: 2.5,
+                )
+              : BorderSide.none),
       animationDuration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 200),

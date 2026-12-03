@@ -18,25 +18,17 @@ class UpdateSourceStep extends StatelessWidget {
           shape: OnboardingIconShape.cookie,
         ),
         title: '以你的方式更新',
-        subtitle: '选择在应用内检查 GitHub 更新，或由 F-Droid 商店管理。',
+        subtitle: '在应用内检查并获取来自个人仓库的新版本。',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _OptionCard(
               icon: Icons.rocket_launch_rounded,
               title: 'GitHub',
-              description: '在应用内检查并获取新版本，适合大多数用户。',
-              selected: useGithubUpdate,
+              description: '在应用内检查并获取来自 Octahedron-BB/BiKazumi 的新版本。',
+              selected: true,
               recommended: true,
               onTap: () => onChanged(true),
-            ),
-            const SizedBox(height: 12),
-            _OptionCard(
-              icon: Icons.storefront_rounded,
-              title: 'F-Droid',
-              description: '由 F-Droid 商店管理更新，应用内不再自动检查。',
-              selected: !useGithubUpdate,
-              onTap: () => onChanged(false),
             ),
             const OnboardingHint(text: '可在「设置 → 更新设置」中调整。'),
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:kazumi/bean/widget/content_section.dart';
 import 'package:kazumi/bean/widget/split_list_row.dart';
@@ -278,14 +279,31 @@ class SettingsSliderTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: divisions,
-            showValueIndicator: ShowValueIndicator.never,
-            padding: EdgeInsets.zero,
-            onChanged: onChanged,
+          Focus(
+            skipTraversal: true,
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent || event is KeyRepeatEvent) {
+                if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                  FocusScope.of(context).focusInDirection(TraversalDirection.up);
+                  return KeyEventResult.handled;
+                }
+                if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                  FocusScope.of(context)
+                      .focusInDirection(TraversalDirection.down);
+                  return KeyEventResult.handled;
+                }
+              }
+              return KeyEventResult.ignored;
+            },
+            child: Slider(
+              value: value,
+              min: min,
+              max: max,
+              divisions: divisions,
+              showValueIndicator: ShowValueIndicator.never,
+              padding: EdgeInsets.zero,
+              onChanged: onChanged,
+            ),
           ),
         ],
       ),

@@ -162,7 +162,7 @@ class _CollectLibraryViewState extends State<CollectLibraryView>
       },
       child: Focus(
         focusNode: _libraryFocus,
-        autofocus: true,
+        skipTraversal: true,
         child: LayoutBuilder(builder: (context, constraints) {
           final compact = constraints.maxWidth < 600;
           final paged = mobile &&

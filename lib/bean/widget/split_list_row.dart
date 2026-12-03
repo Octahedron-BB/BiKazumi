@@ -129,6 +129,9 @@ class _SplitListRowState extends State<SplitListRow> {
               selection.clamp(0, 1),
             ),
             shape: RoundedRectangleBorder(
+              side: _states.value.contains(WidgetState.focused)
+                  ? BorderSide(color: colors.primary, width: 2.5)
+                  : BorderSide.none,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(math.max(top, 0)),
                 bottom: Radius.circular(math.max(bottom, 0)),

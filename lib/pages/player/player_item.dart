@@ -360,8 +360,6 @@ class _PlayerItemState extends State<PlayerItem>
       'rewind': handleShortcutRewind,
       'next': () => handlePreNextEpisode('next'),
       'prev': () => handlePreNextEpisode('prev'),
-      'volumeup': () => handleShortcutVolumeChange('up'),
-      'volumedown': () => handleShortcutVolumeChange('down'),
       'togglemute': () => handleShortcutVolumeChange('mute'),
       'fullscreen': () => handleShortcutFullscreen(),
       'screenshot': handleScreenshot,
@@ -1419,6 +1417,8 @@ class _PlayerItemState extends State<PlayerItem>
                       actions: keyboardActions,
                       longPressActions: keyboardLongPressActions,
                       isBlocked: () => _openPlayerMenuCount > 0,
+                      isControlBarVisible: () =>
+                          playerController.panel.showVideoController,
                       onSelectKey: () {
                         if (!playerController.panel.showVideoController) {
                           showVideoController();

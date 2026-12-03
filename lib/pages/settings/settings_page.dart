@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import 'package:kazumi/bean/appbar/sys_app_bar.dart';
@@ -165,8 +166,17 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   final _outletKey = GlobalKey<RouterOutletState>();
+  final _menuFocusScopeNode = FocusScopeNode();
+  final _outletFocusScopeNode = FocusScopeNode();
   Object? _categoryNavigation;
   late String _location = _normalizePath(widget.location);
+
+  @override
+  void dispose() {
+    _menuFocusScopeNode.dispose();
+    _outletFocusScopeNode.dispose();
+    super.dispose();
+  }
 
   String get _selectedCategoryPath => _categoryPath(_location);
   bool get _isSecondaryRoute =>
@@ -241,10 +251,26 @@ class _SettingsPageState extends State<SettingsPage> {
                   width: wide ? 280 : 0,
                   child: Offstage(
                     offstage: !wide,
-                    child: _SettingsMenu(
-                      wide: true,
-                      selectedPath: _selectedCategoryPath,
-                      onSelect: _replaceCategory,
+                    child: FocusScope(
+                      node: _menuFocusScopeNode,
+                      onKeyEvent: (node, event) {
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.arrowRight) {
+                          final current = FocusManager.instance.primaryFocus;
+                          if (current == null ||
+                              !current.focusInDirection(
+                                  TraversalDirection.right)) {
+                            _outletFocusScopeNode.requestFocus();
+                            return KeyEventResult.handled;
+                          }
+                        }
+                        return KeyEventResult.ignored;
+                      },
+                      child: _SettingsMenu(
+                        wide: true,
+                        selectedPath: _selectedCategoryPath,
+                        onSelect: _replaceCategory,
+                      ),
                     ),
                   ),
                 ),
@@ -262,7 +288,26 @@ class _SettingsPageState extends State<SettingsPage> {
                         data: Theme.of(context).copyWith(
                           pageTransitionsTheme: settingsPageTransitionsTheme,
                         ),
-                        child: RouterOutlet(key: _outletKey),
+                        child: FocusScope(
+                          node: _outletFocusScopeNode,
+                          onKeyEvent: (node, event) {
+                            if (wide &&
+                                event is KeyDownEvent &&
+                                event.logicalKey ==
+                                    LogicalKeyboardKey.arrowLeft) {
+                              final current =
+                                  FocusManager.instance.primaryFocus;
+                              if (current == null ||
+                                  !current.focusInDirection(
+                                      TraversalDirection.left)) {
+                                _menuFocusScopeNode.requestFocus();
+                                return KeyEventResult.handled;
+                              }
+                            }
+                            return KeyEventResult.ignored;
+                          },
+                          child: RouterOutlet(key: _outletKey),
+                        ),
                       ),
                     ),
                   ),
