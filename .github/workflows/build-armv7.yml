@@ -35,6 +35,31 @@ jobs:
         with:
           channel: stable
 
+      - name: Setup Gradle cache and Maven Central mirror
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Google Maven Central mirror to avoid 429
+        run: |
+          mkdir -p ~/.gradle/init.d
+          printf '%s\n' \
+            "settingsEvaluated { settings ->" \
+            "    settings.pluginManagement {" \
+            "        repositories {" \
+            "            maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }" \
+            "        }" \
+            "    }" \
+            "}" \
+            "allprojects {" \
+            "    buildscript {" \
+            "        repositories {" \
+            "            maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }" \
+            "        }" \
+            "    }" \
+            "    repositories {" \
+            "        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }" \
+            "    }" \
+            "}" > ~/.gradle/init.d/maven-mirror.gradle
+
       - name: Configure release signing if secrets exist
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
