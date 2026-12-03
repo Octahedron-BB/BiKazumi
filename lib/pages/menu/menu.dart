@@ -18,6 +18,8 @@ class ScaffoldMenu extends StatefulWidget {
 
 class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
   final _outletKey = GlobalKey<RouterOutletState>();
+  final _railFocusScopeNode = FocusScopeNode(debugLabel: 'SideMenuRail');
+  final _outletFocusScopeNode = FocusScopeNode(debugLabel: 'SideMenuOutlet');
   late int _selectedIndex = menu.indexForPath(widget.location);
   DateTime? _lastExitPromptAt;
 
@@ -45,6 +47,8 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
   @override
   void dispose() {
     rootRouteObserver.unsubscribe(this);
+    _railFocusScopeNode.dispose();
+    _outletFocusScopeNode.dispose();
     super.dispose();
   }
 
@@ -177,44 +181,78 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       body: Row(
         children: [
-          EmbeddedNativeControlArea(
-            child: NavigationRail(
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-              groupAlignment: 1,
-              leading: FloatingActionButton(
-                elevation: 0,
-                heroTag: null,
-                onPressed: () => context.pushNamed('/search/'),
-                child: const Icon(Icons.search),
+          Focus(
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent &&
+                  event.logicalKey == LogicalKeyboardKey.arrowRight) {
+                _outletFocusScopeNode.requestFocus();
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            },
+            child: FocusScope(
+              node: _railFocusScopeNode,
+              child: EmbeddedNativeControlArea(
+                child: NavigationRail(
+                  backgroundColor:
+                      Theme.of(context).colorScheme.surfaceContainer,
+                  groupAlignment: 1,
+                  leading: FloatingActionButton(
+                    elevation: 0,
+                    heroTag: null,
+                    onPressed: () => context.pushNamed('/search/'),
+                    child: const Icon(Icons.search),
+                  ),
+                  labelType: NavigationRailLabelType.selected,
+                  destinations: const <NavigationRailDestination>[
+                    NavigationRailDestination(
+                      selectedIcon: Icon(Icons.home),
+                      icon: Icon(Icons.home_outlined),
+                      label: Text('推荐'),
+                    ),
+                    NavigationRailDestination(
+                      selectedIcon: Icon(Icons.timeline),
+                      icon: Icon(Icons.timeline_outlined),
+                      label: Text('时间表'),
+                    ),
+                    NavigationRailDestination(
+                      selectedIcon: Icon(Icons.favorite),
+                      icon: Icon(Icons.favorite_border),
+                      label: Text('追番'),
+                    ),
+                    NavigationRailDestination(
+                      selectedIcon: Icon(Icons.settings),
+                      icon: Icon(Icons.settings_outlined),
+                      label: Text('我的'),
+                    ),
+                  ],
+                  selectedIndex: selectedIndex,
+                  onDestinationSelected: _selectDestination,
+                ),
               ),
-              labelType: NavigationRailLabelType.selected,
-              destinations: const <NavigationRailDestination>[
-                NavigationRailDestination(
-                  selectedIcon: Icon(Icons.home),
-                  icon: Icon(Icons.home_outlined),
-                  label: Text('推荐'),
-                ),
-                NavigationRailDestination(
-                  selectedIcon: Icon(Icons.timeline),
-                  icon: Icon(Icons.timeline_outlined),
-                  label: Text('时间表'),
-                ),
-                NavigationRailDestination(
-                  selectedIcon: Icon(Icons.favorite),
-                  icon: Icon(Icons.favorite_border),
-                  label: Text('追番'),
-                ),
-                NavigationRailDestination(
-                  selectedIcon: Icon(Icons.settings),
-                  icon: Icon(Icons.settings_outlined),
-                  label: Text('我的'),
-                ),
-              ],
-              selectedIndex: selectedIndex,
-              onDestinationSelected: _selectDestination,
             ),
           ),
-          Expanded(child: _outlet(context, borderRadius: borderRadius)),
+          Expanded(
+            child: Focus(
+              onKeyEvent: (node, event) {
+                if (event is KeyDownEvent &&
+                    event.logicalKey == LogicalKeyboardKey.arrowLeft) {
+                  final primary = FocusManager.instance.primaryFocus;
+                  if (primary != null &&
+                      primary.focusInDirection(TraversalDirection.left)) {
+                    return KeyEventResult.handled;
+                  }
+                  _railFocusScopeNode.requestFocus();
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: FocusScope(
+                node: _outletFocusScopeNode,
+                child: _outlet(context, borderRadius: borderRadius),
+              ),
+            ),
+          ),
         ],
       ),
     );

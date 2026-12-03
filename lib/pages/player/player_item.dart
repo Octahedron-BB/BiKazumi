@@ -1419,6 +1419,13 @@ class _PlayerItemState extends State<PlayerItem>
                       actions: keyboardActions,
                       longPressActions: keyboardLongPressActions,
                       isBlocked: () => _openPlayerMenuCount > 0,
+                      onSelectKey: () {
+                        if (!playerController.panel.showVideoController) {
+                          showVideoController();
+                          return true;
+                        }
+                        return false;
+                      },
                     ),
                     Center(
                       key: _videoSurfaceKey,

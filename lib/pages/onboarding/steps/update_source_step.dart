@@ -19,58 +19,60 @@ class UpdateSourceStep extends StatelessWidget {
         ),
         title: '以你的方式更新',
         subtitle: '选择在应用内检查 GitHub 更新，或由 F-Droid 商店管理。',
-        child: RadioGroup<bool>(
-          groupValue: useGithubUpdate,
-          onChanged: (value) {
-            if (value != null) onChanged(value);
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _OptionCard(
-                icon: Icons.rocket_launch_rounded,
-                title: 'GitHub',
-                description: '在应用内检查并获取新版本，适合大多数用户。',
-                value: true,
-                selected: useGithubUpdate,
-                recommended: true,
-              ),
-              const SizedBox(height: 12),
-              _OptionCard(
-                icon: Icons.storefront_rounded,
-                title: 'F-Droid',
-                description: '由 F-Droid 商店管理更新，应用内不再自动检查。',
-                value: false,
-                selected: !useGithubUpdate,
-              ),
-              const OnboardingHint(text: '可在「设置 → 更新设置」中调整。'),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _OptionCard(
+              icon: Icons.rocket_launch_rounded,
+              title: 'GitHub',
+              description: '在应用内检查并获取新版本，适合大多数用户。',
+              selected: useGithubUpdate,
+              recommended: true,
+              onTap: () => onChanged(true),
+            ),
+            const SizedBox(height: 12),
+            _OptionCard(
+              icon: Icons.storefront_rounded,
+              title: 'F-Droid',
+              description: '由 F-Droid 商店管理更新，应用内不再自动检查。',
+              selected: !useGithubUpdate,
+              onTap: () => onChanged(false),
+            ),
+            const OnboardingHint(text: '可在「设置 → 更新设置」中调整。'),
+          ],
         ),
       );
 }
 
-class _OptionCard extends StatelessWidget {
+class _OptionCard extends StatefulWidget {
   const _OptionCard({
     required this.icon,
     required this.title,
     required this.description,
-    required this.value,
     required this.selected,
+    required this.onTap,
     this.recommended = false,
   });
 
   final IconData icon;
   final String title;
   final String description;
-  final bool value;
   final bool selected;
+  final VoidCallback onTap;
   final bool recommended;
+
+  @override
+  State<_OptionCard> createState() => _OptionCardState();
+}
+
+class _OptionCardState extends State<_OptionCard> {
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final selected = widget.selected;
     final foreground =
         selected ? colors.onSecondaryContainer : colors.onSurface;
     return AnimatedContainer(
@@ -84,46 +86,69 @@ class _OptionCard extends StatelessWidget {
             selected ? colors.secondaryContainer : colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(selected ? 20 : 28),
         border: Border.all(
-          color: selected ? colors.secondary : Colors.transparent,
-          width: 2,
+          color: _focused
+              ? colors.primary
+              : (selected ? colors.secondary : Colors.transparent),
+          width: _focused ? 3 : 2,
         ),
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: RadioListTile<bool>(
-          value: value,
-          controlAffinity: ListTileControlAffinity.trailing,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          secondary: Icon(icon, size: 28, color: foreground),
-          title: Wrap(
-            spacing: 10,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(title,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                      color: foreground, fontWeight: FontWeight.w700)),
-              if (recommended)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: ShapeDecoration(
-                      color: colors.tertiaryContainer,
-                      shape: const StadiumBorder()),
-                  child: Text('推荐',
-                      style: theme.textTheme.labelMedium
-                          ?.copyWith(color: colors.onTertiaryContainer)),
+        child: InkWell(
+          onTap: widget.onTap,
+          onFocusChange: (focused) => setState(() => _focused = focused),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            child: Row(
+              children: [
+                Icon(widget.icon, size: 28, color: foreground),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(widget.title,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                  color: foreground,
+                                  fontWeight: FontWeight.w700)),
+                          if (widget.recommended)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: ShapeDecoration(
+                                  color: colors.tertiaryContainer,
+                                  shape: const StadiumBorder()),
+                              child: Text('推荐',
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                      color: colors.onTertiaryContainer)),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(widget.description,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: selected
+                                ? foreground
+                                : colors.onSurfaceVariant,
+                            height: 1.5,
+                          )),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(description,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: selected ? foreground : colors.onSurfaceVariant,
-                  height: 1.5,
-                )),
+                const SizedBox(width: 12),
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: selected ? colors.primary : colors.onSurfaceVariant,
+                ),
+              ],
+            ),
           ),
         ),
       ),

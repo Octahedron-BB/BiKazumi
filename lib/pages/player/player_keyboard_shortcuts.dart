@@ -31,6 +31,7 @@ class PlayerKeyboardShortcuts extends StatefulWidget {
     this.longPressActions = const <String, PlayerLongPressShortcutActions>{},
     this.isBlocked,
     this.shortcuts,
+    this.onSelectKey,
   });
 
   final FocusNode focusScopeNode;
@@ -38,6 +39,7 @@ class PlayerKeyboardShortcuts extends StatefulWidget {
   final Map<String, PlayerLongPressShortcutActions> longPressActions;
   final bool Function()? isBlocked;
   final Map<String, List<String>>? shortcuts;
+  final bool Function()? onSelectKey;
 
   @override
   State<PlayerKeyboardShortcuts> createState() =>
@@ -93,6 +95,17 @@ class _PlayerKeyboardShortcutsState extends State<PlayerKeyboardShortcuts> {
 
     if (!_shouldHandleShortcut()) {
       return KeyEventResult.ignored;
+    }
+
+    if (event is KeyDownEvent &&
+        widget.onSelectKey != null &&
+        (event.logicalKey == LogicalKeyboardKey.select ||
+            event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+            event.logicalKey == LogicalKeyboardKey.gameButtonA)) {
+      if (widget.onSelectKey!()) {
+        return KeyEventResult.handled;
+      }
     }
 
     final keyLabel = event.logicalKey.keyLabel.isNotEmpty

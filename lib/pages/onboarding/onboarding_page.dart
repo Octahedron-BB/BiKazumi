@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import 'package:kazumi/bean/appbar/sys_app_bar.dart';
@@ -43,6 +44,7 @@ enum _OnboardingStep {
 
 class _OnboardingPageState extends State<OnboardingPage> {
   final _pageController = PageController();
+  final _primaryFocusNode = FocusNode();
   final _steps = [
     _OnboardingStep.welcome,
     if (Platform.isAndroid) _OnboardingStep.updates,
@@ -65,6 +67,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   void dispose() {
+    _primaryFocusNode.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -149,11 +152,18 @@ class _OnboardingPageState extends State<OnboardingPage> {
         child: Text(_currentIndex == 0 ? '退出' : '上一步'),
       );
       final primary = FilledButton.icon(
+        focusNode: _primaryFocusNode,
         style: FilledButton.styleFrom(
           minimumSize: const Size(176, 56),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           textStyle: theme.textTheme.titleMedium
               ?.copyWith(fontWeight: FontWeight.w600),
+        ).copyWith(
+          side: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.focused)
+                ? BorderSide(color: theme.colorScheme.onSurface, width: 2.5)
+                : BorderSide.none,
+          ),
         ),
         onPressed: () => _navigate(forward: true),
         iconAlignment: IconAlignment.end,
@@ -203,15 +213,32 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         currentIndex: _currentIndex,
                       ),
                       Expanded(
-                        child: PageView(
-                          controller: _pageController,
+                        child: Focus(
+                          skipTraversal: true,
+                          onKeyEvent: (node, event) {
+                            if (event is KeyDownEvent &&
+                                event.logicalKey ==
+                                    LogicalKeyboardKey.arrowRight) {
+                              final current = FocusManager.instance.primaryFocus;
+                              if (current != null &&
+                                  !current.focusInDirection(
+                                      TraversalDirection.right)) {
+                                _primaryFocusNode.requestFocus();
+                                return KeyEventResult.handled;
+                              }
+                            }
+                            return KeyEventResult.ignored;
+                          },
+                          child: PageView(
+                            controller: _pageController,
                           physics: _agreed
                               ? null
                               : const NeverScrollableScrollPhysics(),
-                          onPageChanged: (index) {
-                            setState(() => _currentIndex = index);
-                          },
-                          children: _steps.map(_buildStep).toList(),
+                            onPageChanged: (index) {
+                              setState(() => _currentIndex = index);
+                            },
+                            children: _steps.map(_buildStep).toList(),
+                          ),
                         ),
                       ),
                       _buildBottomBar(context),

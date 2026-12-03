@@ -94,25 +94,25 @@ Future<bool> selectAccelerationMode<T extends AccelerationMode>(
     builder: (context) => SimpleDialog(
       title: Text(title),
       children: [
-        RadioGroup<T>(
-          groupValue: current,
-          onChanged: (value) => Navigator.of(context).pop(value),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final mode in modes)
-                RadioListTile<T>(
-                  value: mode,
-                  title: Text(mode.label),
-                  subtitle: Text(
-                    mode.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
+        for (final mode in modes)
+          ListTile(
+            autofocus: mode == current,
+            leading: Icon(
+              mode == current
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              color: mode == current
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
+            ),
+            title: Text(mode.label),
+            subtitle: Text(
+              mode.description,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onTap: () => Navigator.of(context).pop(mode),
           ),
-        ),
       ],
     ),
   );

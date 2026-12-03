@@ -149,6 +149,9 @@ class _AppWidgetState extends State<AppWidget>
       brightness: brightness,
       colorSchemeSeed: color,
       colorScheme: colorScheme,
+      focusColor: brightness == Brightness.dark
+          ? Colors.white.withValues(alpha: 0.24)
+          : Colors.black.withValues(alpha: 0.14),
       progressIndicatorTheme: progressIndicatorTheme2024,
       sliderTheme: sliderTheme2024,
       pageTransitionsTheme: pageTransitionsTheme2024,
