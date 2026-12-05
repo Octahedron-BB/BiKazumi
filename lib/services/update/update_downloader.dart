@@ -9,10 +9,13 @@ import 'package:kazumi/utils/crypto.dart';
 
 String getUpdateDownloadUrlFromAsset(
     Map<String, dynamic>? asset, UpdateDownloadSource source) {
-  final url = asset?[switch (source) {
-    UpdateDownloadSource.mirror => 'mirror_download_url',
-    UpdateDownloadSource.github => 'browser_download_url',
-  }];
+  if (source == UpdateDownloadSource.mirror) {
+    final mirrorUrl = asset?['mirror_download_url'];
+    if (mirrorUrl is String && mirrorUrl.trim().isNotEmpty) {
+      return mirrorUrl.trim();
+    }
+  }
+  final url = asset?['browser_download_url'];
   return url is String ? url.trim() : '';
 }
 

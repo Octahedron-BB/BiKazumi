@@ -95,7 +95,10 @@ jobs:
         run: sed -i -e 's/-Wl,/-Wl,--build-id=none,/' ${{ steps.flutter-action.outputs.PUB-CACHE-PATH }}/hosted/pub.dev/jni-*/src/CMakeLists.txt
 
       - name: Build Flutter for Android armv7
-        run: flutter build apk --split-per-abi --target-platform android-arm
+        run: |
+          BASE_VERSION=$(grep '^version:' pubspec.yaml | head -n1 | sed 's/version: //; s/+.*//' | tr -d '[:space:]')
+          FULL_VERSION="${BASE_VERSION}.${{ github.run_number }}"
+          flutter build apk --split-per-abi --target-platform android-arm --build-name="${FULL_VERSION}" --build-number="${{ github.run_number }}"
 
       - name: Rename APK for in-app auto-updater
         run: |
@@ -111,8 +114,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION=$(grep '^version:' pubspec.yaml | head -n1 | sed 's/version: //; s/+.*//' | tr -d '[:space:]')
-          TAG="v${VERSION}"
+          BASE_VERSION=$(grep '^version:' pubspec.yaml | head -n1 | sed 's/version: //; s/+.*//' | tr -d '[:space:]')
+          TAG="${BASE_VERSION}.${{ github.run_number }}"
           APK="build/app/outputs/flutter-apk/Kazumi_android_armv7.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
