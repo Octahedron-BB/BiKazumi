@@ -38,6 +38,7 @@ class KazumiMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final resolvedChildren = _resolveMenuChildren(menuChildren);
     return MenuButtonTheme(
       data: MenuButtonThemeData(
         // Submenu entries must use the same inset as ordinary menu items.
@@ -51,15 +52,39 @@ class KazumiMenuButton extends StatelessWidget {
         onOpen: onOpen,
         onClose: onClose,
         style: style,
-        menuChildren: menuChildren,
+        menuChildren: resolvedChildren,
         builder: (context, controller, _) => builder(
           context,
-          enabled && menuChildren.isNotEmpty
+          enabled && resolvedChildren.isNotEmpty
               ? () => controller.isOpen ? controller.close() : controller.open()
               : null,
         ),
       ),
     );
+  }
+
+  static List<Widget> _resolveMenuChildren(List<Widget> children) {
+    if (children.any((child) => child is KazumiMenuItem && child.autofocus)) {
+      return children;
+    }
+    var targetIndex = children.indexWhere(
+      (child) =>
+          child is KazumiMenuItem &&
+          child.selected == true &&
+          child.onPressed != null,
+    );
+    if (targetIndex < 0) {
+      targetIndex = children.indexWhere(
+        (child) => child is KazumiMenuItem && child.onPressed != null,
+      );
+    }
+    if (targetIndex < 0) return children;
+    return [
+      for (var i = 0; i < children.length; i++)
+        i == targetIndex
+            ? (children[i] as KazumiMenuItem).withAutofocus()
+            : children[i],
+    ];
   }
 }
 
@@ -84,6 +109,17 @@ class KazumiMenuItem extends StatelessWidget {
   final bool destructive;
   final bool requestFocusOnHover;
   final bool autofocus;
+
+  KazumiMenuItem withAutofocus() => KazumiMenuItem(
+        key: key,
+        label: label,
+        onPressed: onPressed,
+        leadingIcon: leadingIcon,
+        selected: selected,
+        destructive: destructive,
+        requestFocusOnHover: requestFocusOnHover,
+        autofocus: true,
+      );
 
   @override
   Widget build(BuildContext context) {
