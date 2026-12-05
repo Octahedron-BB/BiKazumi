@@ -124,6 +124,8 @@ class _PlayerItemState extends State<PlayerItem>
   Timer? mouseScrollerTimer;
   Timer? _adjustmentHudHideTimer;
   final Set<PlayerPanelHold> _playerPanelHolds = <PlayerPanelHold>{};
+  final FocusNode _playPauseFocusNode =
+      FocusNode(debugLabel: 'PlayerPlayPause');
   int _openPlayerMenuCount = 0;
   PlayerPanelHold? _progressBarDragHold;
   PointerDeviceKind? _lastTapPointerKind;
@@ -980,6 +982,10 @@ class _PlayerItemState extends State<PlayerItem>
     _panelVisibilityController.reverse();
     _cancelHideTimer();
     playerController.panel.showVideoController = false;
+    final focused = FocusManager.instance.primaryFocus;
+    if (focused != null && widget.keyboardFocus.descendants.contains(focused)) {
+      widget.keyboardFocus.requestFocus();
+    }
   }
 
   PlayerPanelHold acquirePlayerPanelHold() {
@@ -1364,6 +1370,7 @@ class _PlayerItemState extends State<PlayerItem>
     _adjustmentHudHideTimer?.cancel();
     _panelVisibilityController.dispose();
     _screenshotFeedbackController.dispose();
+    _playPauseFocusNode.dispose();
     _disposePlayerMenu();
     if (Platform.isAndroid) {
       unawaited(_syncAndroidPIPPlayerPageState(false));
@@ -1423,6 +1430,12 @@ class _PlayerItemState extends State<PlayerItem>
                       onSelectKey: () {
                         if (!playerController.panel.showVideoController) {
                           showVideoController();
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted &&
+                                playerController.panel.showVideoController) {
+                              _playPauseFocusNode.requestFocus();
+                            }
+                          });
                           return true;
                         }
                         return false;
@@ -1533,6 +1546,7 @@ class _PlayerItemState extends State<PlayerItem>
                             fillsWindow: widget.fillsWindow,
                             playerController: playerController,
                             videoPageController: videoPageController,
+                            playPauseFocusNode: _playPauseFocusNode,
                             onBackPressed: widget.onBackPressed,
                             setPlaybackSpeed: setPlaybackSpeed,
                             showDanmakuSwitch: showDanmakuSwitch,

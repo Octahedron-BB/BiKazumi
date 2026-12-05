@@ -59,6 +59,7 @@ class PlayerItemPanel extends StatefulWidget {
     required this.showSyncPlayPanel,
     required this.pauseForTimedShutdown,
     this.disableAnimations = false,
+    this.playPauseFocusNode,
   });
 
   final PlayerController playerController;
@@ -87,6 +88,7 @@ class PlayerItemPanel extends StatefulWidget {
   final VoidCallback showSyncPlayPanel;
   final VoidCallback pauseForTimedShutdown;
   final bool disableAnimations;
+  final FocusNode? playPauseFocusNode;
 
   @override
   State<PlayerItemPanel> createState() => _PlayerItemPanelState();
@@ -547,15 +549,18 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
                   !playerController.panel.lockPanel) {
                 return const SizedBox.shrink();
               }
-              return Visibility(
-                visible: widget.disableAnimations
-                    ? playerController.panel.showVideoController
-                    : true,
-                child: widget.disableAnimations
-                    ? _rightControls
-                    : SlideTransition(
-                        position: _rightOffsetAnimation,
-                        child: _rightControls),
+              return ExcludeFocus(
+                excluding: !playerController.panel.showVideoController,
+                child: Visibility(
+                  visible: widget.disableAnimations
+                      ? playerController.panel.showVideoController
+                      : true,
+                  child: widget.disableAnimations
+                      ? _rightControls
+                      : SlideTransition(
+                          position: _rightOffsetAnimation,
+                          child: _rightControls),
+                ),
               );
             }),
           ),
@@ -564,16 +569,19 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
           left: 0,
           right: 0,
           child: Observer(builder: (context) {
-            return Visibility(
-              visible: !playerController.panel.lockPanel &&
-                  (widget.disableAnimations
-                      ? playerController.panel.showVideoController
-                      : true),
-              child: widget.disableAnimations
-                  ? _buildTopControls(compact)
-                  : SlideTransition(
-                      position: _topOffsetAnimation,
-                      child: _buildTopControls(compact)),
+            return ExcludeFocus(
+              excluding: !playerController.panel.showVideoController,
+              child: Visibility(
+                visible: !playerController.panel.lockPanel &&
+                    (widget.disableAnimations
+                        ? playerController.panel.showVideoController
+                        : true),
+                child: widget.disableAnimations
+                    ? _buildTopControls(compact)
+                    : SlideTransition(
+                        position: _topOffsetAnimation,
+                        child: _buildTopControls(compact)),
+              ),
             );
           }),
         ),
@@ -582,16 +590,19 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
           left: 0,
           right: 0,
           child: Observer(builder: (context) {
-            return Visibility(
-              visible: !playerController.panel.lockPanel &&
-                  (widget.disableAnimations
-                      ? playerController.panel.showVideoController
-                      : true),
-              child: widget.disableAnimations
-                  ? _buildBottomControls(compact)
-                  : SlideTransition(
-                      position: _bottomOffsetAnimation,
-                      child: _buildBottomControls(compact)),
+            return ExcludeFocus(
+              excluding: !playerController.panel.showVideoController,
+              child: Visibility(
+                visible: !playerController.panel.lockPanel &&
+                    (widget.disableAnimations
+                        ? playerController.panel.showVideoController
+                        : true),
+                child: widget.disableAnimations
+                    ? _buildBottomControls(compact)
+                    : SlideTransition(
+                        position: _bottomOffsetAnimation,
+                        child: _buildBottomControls(compact)),
+              ),
             );
           }),
         ),
@@ -777,6 +788,7 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
               desktop: isDesktop(),
             ),
             playPause: IconButton(
+              focusNode: widget.playPauseFocusNode,
               tooltip: playerController.playback.playing ? '暂停' : '播放',
               onPressed: () => playerController.playOrPause(),
               icon: PlayPauseIcon(
