@@ -286,6 +286,7 @@ class _SourceSheetViewState extends State<_SourceSheetView> {
                   text: '修改检索词',
                 ),
                 TextButton(
+                  style: StateActionButton.styleOf(context),
                   onPressed: () => widget.onSourceAliasSearch(group.name),
                   child: const Text('使用别名'),
                 ),
@@ -362,6 +363,7 @@ class _SourceSheetViewState extends State<_SourceSheetView> {
           menuChildren: [
             KazumiMenuItem(
               label: '修改此来源的检索词',
+              autofocus: true,
               onPressed: () => widget.onSourceSearch(group.name),
             ),
             KazumiMenuItem(

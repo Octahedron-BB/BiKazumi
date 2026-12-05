@@ -141,6 +141,7 @@ class _AliasPickerDialogState extends State<_AliasPickerDialog> {
             ),
             for (var index = 0; index < widget.aliases.length; index++)
               ListTile(
+                autofocus: index == 0,
                 title: Text(widget.aliases[index]),
                 trailing: IconButton(
                   onPressed: () => _confirmDelete(index),
