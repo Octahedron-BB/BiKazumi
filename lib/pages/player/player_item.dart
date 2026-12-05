@@ -1419,6 +1419,7 @@ class _PlayerItemState extends State<PlayerItem>
                       isBlocked: () => _openPlayerMenuCount > 0,
                       isControlBarVisible: () =>
                           playerController.panel.showVideoController,
+                      onControlBarInteraction: _startHideTimer,
                       onSelectKey: () {
                         if (!playerController.panel.showVideoController) {
                           showVideoController();

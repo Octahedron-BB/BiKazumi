@@ -33,6 +33,7 @@ class PlayerKeyboardShortcuts extends StatefulWidget {
     this.shortcuts,
     this.onSelectKey,
     this.isControlBarVisible,
+    this.onControlBarInteraction,
   });
 
   final FocusNode focusScopeNode;
@@ -42,6 +43,7 @@ class PlayerKeyboardShortcuts extends StatefulWidget {
   final Map<String, List<String>>? shortcuts;
   final bool Function()? onSelectKey;
   final bool Function()? isControlBarVisible;
+  final VoidCallback? onControlBarInteraction;
 
   @override
   State<PlayerKeyboardShortcuts> createState() =>
@@ -108,6 +110,9 @@ class _PlayerKeyboardShortcutsState extends State<PlayerKeyboardShortcuts> {
           event.logicalKey == LogicalKeyboardKey.enter ||
           event.logicalKey == LogicalKeyboardKey.numpadEnter ||
           event.logicalKey == LogicalKeyboardKey.gameButtonA) {
+        if (event is KeyDownEvent || event is KeyRepeatEvent) {
+          widget.onControlBarInteraction?.call();
+        }
         return KeyEventResult.ignored;
       }
     }

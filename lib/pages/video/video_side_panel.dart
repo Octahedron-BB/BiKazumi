@@ -31,6 +31,7 @@ class VideoSidePanelState extends State<VideoSidePanel>
   );
   late final Animation<double> _opacity =
       _animation.drive(CurveTween(curve: Curves.easeIn));
+  final _panelFocusScope = FocusScopeNode(debugLabel: 'VideoSidePanel');
 
   bool get _isOpening =>
       _animation.status == AnimationStatus.forward ||
@@ -46,6 +47,12 @@ class VideoSidePanelState extends State<VideoSidePanel>
         _animation.forward();
       }
       widget.onOpened?.call();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _isOpening) {
+          _panelFocusScope.requestFocus();
+          _panelFocusScope.nextFocus();
+        }
+      });
     }
   }
 
@@ -67,6 +74,7 @@ class VideoSidePanelState extends State<VideoSidePanel>
 
   @override
   void dispose() {
+    _panelFocusScope.dispose();
     _animation.dispose();
     super.dispose();
   }
@@ -121,7 +129,13 @@ class VideoSidePanelState extends State<VideoSidePanel>
                 context: context,
                 removeTop: true,
                 removeLeft: true,
-                child: SafeArea(child: widget.child),
+                child: SafeArea(
+                  child: FocusScope(
+                    node: _panelFocusScope,
+                    autofocus: true,
+                    child: widget.child,
+                  ),
+                ),
               ),
             ),
           ),

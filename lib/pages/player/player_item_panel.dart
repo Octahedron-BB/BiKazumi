@@ -432,11 +432,38 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) {
+    final baseTheme = Theme.of(context);
+    final focusSide = WidgetStateProperty.resolveWith<BorderSide?>(
+      (states) => states.contains(WidgetState.focused)
+          ? const BorderSide(color: Colors.white, width: 2.5)
+          : null,
+    );
+    final focusBg = WidgetStateProperty.resolveWith<Color?>(
+      (states) => states.contains(WidgetState.focused)
+          ? Colors.white.withValues(alpha: 0.28)
+          : null,
+    );
+    final focusStyle = ButtonStyle(
+      side: focusSide,
+      backgroundColor: focusBg,
+    );
+    return Theme(
+      data: baseTheme.copyWith(
+        iconButtonTheme: IconButtonThemeData(
+          style: focusStyle.merge(baseTheme.iconButtonTheme.style),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: focusStyle.merge(baseTheme.textButtonTheme.style),
+        ),
+      ),
+      child: LayoutBuilder(
         builder: (context, constraints) => _buildPanel(
           constraints.maxWidth < MediaQuery.textScalerOf(context).scale(600),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _buildPanel(bool compact) {
     return Stack(
