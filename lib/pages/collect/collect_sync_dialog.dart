@@ -262,14 +262,13 @@ class _CollectSyncDialogState extends State<CollectSyncDialog> {
               if (!_finished || failed)
                 TextButton(
                   autofocus: !widget.plan.canSync,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(64, 48),
-                  ),
+                  style: StateActionButton.styleOf(context),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(widget.plan.canSync && !_finished ? '取消' : '关闭'),
                 ),
                 if (widget.plan.canSync)
                   StateActionButton(
+                    autofocus: true,
                     onPressed: _finished && !failed
                         ? () => Navigator.of(context).pop()
                         : _start,
