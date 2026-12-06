@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 enum PlayerTimeLabelPlacement {
   aboveProgress,
@@ -64,17 +65,41 @@ class PlayerTransportBar extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: FocusTraversalGroup(
                   policy: ReadingOrderTraversalPolicy(),
-                  child: Row(children: [
-                    playPause,
-                    nextEpisode,
-                    if (timePlacement ==
-                        PlayerTimeLabelPlacement.afterPlaybackButtons)
-                      Padding(
-                          padding: const EdgeInsets.only(left: 10),
-                          child: timeLabel),
-                    Expanded(child: controls),
-                    fullscreen,
-                  ]),
+                  child: Builder(
+                    builder: (rowContext) => Focus(
+                      skipTraversal: true,
+                      onKeyEvent: (node, event) {
+                        if (event is KeyDownEvent || event is KeyRepeatEvent) {
+                          final current = FocusManager.instance.primaryFocus;
+                          if (current != null) {
+                            if (event.logicalKey ==
+                                LogicalKeyboardKey.arrowRight) {
+                              FocusTraversalGroup.of(rowContext).next(current);
+                              return KeyEventResult.handled;
+                            }
+                            if (event.logicalKey ==
+                                LogicalKeyboardKey.arrowLeft) {
+                              FocusTraversalGroup.of(rowContext)
+                                  .previous(current);
+                              return KeyEventResult.handled;
+                            }
+                          }
+                        }
+                        return KeyEventResult.ignored;
+                      },
+                      child: Row(children: [
+                        playPause,
+                        nextEpisode,
+                        if (timePlacement ==
+                            PlayerTimeLabelPlacement.afterPlaybackButtons)
+                          Padding(
+                              padding: const EdgeInsets.only(left: 10),
+                              child: timeLabel),
+                        Expanded(child: controls),
+                        fullscreen,
+                      ]),
+                    ),
+                  ),
                 )),
             if (timePlacement != PlayerTimeLabelPlacement.aboveProgress)
               const SizedBox(height: 6),

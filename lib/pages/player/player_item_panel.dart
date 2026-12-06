@@ -686,15 +686,33 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
   Widget _menuButton(
           {required Widget child,
           required List<Widget> items,
-          String? tooltip}) =>
-      PlayerPanelHoldMenuAnchor(
-        acquirePlayerPanelHold: widget.acquirePlayerPanelHold,
-        onVisibilityChanged: widget.onMenuVisibilityChanged,
-        builder: (context, toggle) => tooltip == null
-            ? TextButton(onPressed: toggle, child: child)
-            : IconButton(onPressed: toggle, icon: child, tooltip: tooltip),
-        menuChildren: items,
-      );
+          String? tooltip}) {
+    final focusStyle = ButtonStyle(
+      side: WidgetStateProperty.resolveWith<BorderSide?>(
+        (states) => states.contains(WidgetState.focused)
+            ? const BorderSide(color: Color(0xFFFFD54F), width: 2.5)
+            : BorderSide.none,
+      ),
+      backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+        (states) => states.contains(WidgetState.focused)
+            ? const Color(0x55FFD54F)
+            : null,
+      ),
+    );
+    return PlayerPanelHoldMenuAnchor(
+      acquirePlayerPanelHold: widget.acquirePlayerPanelHold,
+      onVisibilityChanged: widget.onMenuVisibilityChanged,
+      builder: (context, toggle) => tooltip == null
+          ? TextButton(style: focusStyle, onPressed: toggle, child: child)
+          : IconButton(
+              style: focusStyle,
+              onPressed: toggle,
+              icon: child,
+              tooltip: tooltip,
+            ),
+      menuChildren: items,
+    );
+  }
 
   Widget get _danmakuSettingsButton => IconButton(
         onPressed: _showDanmakuSettings,
