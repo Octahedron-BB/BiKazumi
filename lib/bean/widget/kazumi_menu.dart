@@ -10,7 +10,7 @@ const _menuItemStyle = ButtonStyle(
   visualDensity: VisualDensity.standard,
 );
 
-class KazumiMenuButton extends StatelessWidget {
+class KazumiMenuButton extends StatefulWidget {
   const KazumiMenuButton({
     super.key,
     required this.builder,
@@ -37,25 +37,70 @@ class KazumiMenuButton extends StatelessWidget {
   final MenuStyle? style;
 
   @override
+  State<KazumiMenuButton> createState() => _KazumiMenuButtonState();
+}
+
+class _KazumiMenuButtonState extends State<KazumiMenuButton> {
+  final _internalController = MenuController();
+  LocalHistoryEntry? _historyEntry;
+
+  MenuController get _effectiveController =>
+      widget.controller ?? _internalController;
+
+  void _handleOpen() {
+    if (_historyEntry == null) {
+      final route = ModalRoute.of(context);
+      if (route != null) {
+        final entry = LocalHistoryEntry(
+          onRemove: () {
+            _historyEntry = null;
+            if (mounted && _effectiveController.isOpen) {
+              _effectiveController.close();
+            }
+          },
+        );
+        _historyEntry = entry;
+        route.addLocalHistoryEntry(entry);
+      }
+    }
+    widget.onOpen?.call();
+  }
+
+  void _handleClose() {
+    final entry = _historyEntry;
+    _historyEntry = null;
+    entry?.remove();
+    widget.onClose?.call();
+  }
+
+  @override
+  void dispose() {
+    final entry = _historyEntry;
+    _historyEntry = null;
+    entry?.remove();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final resolvedChildren = _resolveMenuChildren(menuChildren);
+    final resolvedChildren = _resolveMenuChildren(widget.menuChildren);
     return MenuButtonTheme(
       data: MenuButtonThemeData(
         // Submenu entries must use the same inset as ordinary menu items.
         style: _menuItemStyle.merge(MenuButtonTheme.of(context).style),
       ),
       child: MenuAnchor(
-        controller: controller,
+        controller: _effectiveController,
         consumeOutsideTap: true,
-        crossAxisUnconstrained: crossAxisUnconstrained,
-        animated: animated && !MediaQuery.disableAnimationsOf(context),
-        onOpen: onOpen,
-        onClose: onClose,
-        style: style,
+        crossAxisUnconstrained: widget.crossAxisUnconstrained,
+        animated: widget.animated && !MediaQuery.disableAnimationsOf(context),
+        onOpen: _handleOpen,
+        onClose: _handleClose,
+        style: widget.style,
         menuChildren: resolvedChildren,
-        builder: (context, controller, _) => builder(
+        builder: (context, controller, _) => widget.builder(
           context,
-          enabled && resolvedChildren.isNotEmpty
+          widget.enabled && resolvedChildren.isNotEmpty
               ? () => controller.isOpen ? controller.close() : controller.open()
               : null,
         ),
