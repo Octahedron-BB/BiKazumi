@@ -62,17 +62,20 @@ class PlayerTransportBar extends StatelessWidget {
             ),
             Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(children: [
-                  playPause,
-                  nextEpisode,
-                  if (timePlacement ==
-                      PlayerTimeLabelPlacement.afterPlaybackButtons)
-                    Padding(
-                        padding: const EdgeInsets.only(left: 10),
-                        child: timeLabel),
-                  Expanded(child: controls),
-                  fullscreen,
-                ])),
+                child: FocusTraversalGroup(
+                  policy: ReadingOrderTraversalPolicy(),
+                  child: Row(children: [
+                    playPause,
+                    nextEpisode,
+                    if (timePlacement ==
+                        PlayerTimeLabelPlacement.afterPlaybackButtons)
+                      Padding(
+                          padding: const EdgeInsets.only(left: 10),
+                          child: timeLabel),
+                    Expanded(child: controls),
+                    fullscreen,
+                  ]),
+                )),
             if (timePlacement != PlayerTimeLabelPlacement.aboveProgress)
               const SizedBox(height: 6),
           ],

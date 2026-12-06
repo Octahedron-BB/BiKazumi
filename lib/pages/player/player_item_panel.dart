@@ -740,7 +740,11 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
           ),
           if (playerController.danmaku.danmakuOn) ...[
             _danmakuSettingsButton,
-            Expanded(child: _danmakuEditBarrier(_danmakuTextField)),
+            Expanded(
+              child: ExcludeFocus(
+                child: _danmakuEditBarrier(_danmakuTextField),
+              ),
+            ),
           ] else
             const Spacer(),
         ],

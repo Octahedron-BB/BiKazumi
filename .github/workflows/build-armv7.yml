@@ -95,6 +95,9 @@ jobs:
         run: sed -i -e 's/-Wl,/-Wl,--build-id=none,/' ${{ steps.flutter-action.outputs.PUB-CACHE-PATH }}/hosted/pub.dev/jni-*/src/CMakeLists.txt
 
       - name: Build Flutter for Android armv7
+        env:
+          DANDANAPI_APPID: ${{ secrets.DANDANAPI_APPID }}
+          DANDANAPI_KEY: ${{ secrets.DANDANAPI_KEY }}
         run: |
           VERSION_LINE=$(grep '^version:' pubspec.yaml | head -n1 | sed 's/version: //' | tr -d '[:space:]')
           BASE_VERSION="${VERSION_LINE%%+*}"
@@ -105,7 +108,11 @@ jobs:
           FULL_VERSION="${BASE_VERSION}.${{ github.run_number }}"
           BUILD_NUMBER=$((BASE_BUILD + ${{ github.run_number }}))
           echo "Building version ${FULL_VERSION} (+${BUILD_NUMBER})"
-          flutter build apk --split-per-abi --target-platform android-arm --build-name="${FULL_VERSION}" --build-number="${BUILD_NUMBER}"
+          flutter build apk --split-per-abi --target-platform android-arm \
+            --build-name="${FULL_VERSION}" \
+            --build-number="${BUILD_NUMBER}" \
+            --dart-define=DANDANAPI_APPID="${DANDANAPI_APPID}" \
+            --dart-define=DANDANAPI_KEY="${DANDANAPI_KEY}"
 
       - name: Rename APK for in-app auto-updater
         run: |
