@@ -102,7 +102,7 @@ class _PlayerItemPanelState extends State<PlayerItemPanel> {
       widget.videoPageController;
   late final PlayerController playerController;
   final TextEditingController textController = TextEditingController();
-  final FocusNode textFieldFocus = FocusNode();
+  final FocusNode textFieldFocus = FocusNode(skipTraversal: true);
   int? _danmakuPauseTick;
 
   /// Whether this editor currently owns a pause. The sleep timer bumps

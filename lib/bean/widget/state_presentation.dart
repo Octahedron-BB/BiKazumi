@@ -92,7 +92,9 @@ class StateActionButton extends StatelessWidget {
       side: WidgetStateProperty.resolveWith((states) =>
           states.contains(WidgetState.focused)
               ? BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFFFFD54F)
+                      : Theme.of(context).colorScheme.primary,
                   width: 2.5,
                 )
               : BorderSide.none),

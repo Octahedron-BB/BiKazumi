@@ -77,6 +77,8 @@ class _VideoPageState extends State<VideoPage>
   late final mobx.ReactionDisposer _pipModeListener;
   LocalHistoryEntry? _desktopPipEntry;
   late ModalRoute<Object?> _route;
+  Timer? _backPressTimer;
+  bool _allowExitOnBack = false;
 
   static const Duration _offlinePlayerInitDelay = Duration(milliseconds: 400);
 
@@ -220,6 +222,7 @@ class _VideoPageState extends State<VideoPage>
       _logSubscription?.cancel();
     } catch (_) {}
     _pipModeListener();
+    _backPressTimer?.cancel();
     _desktopPipEntry?.remove();
     _desktopPipEntry = null;
     if (!isDesktop()) {
@@ -297,6 +300,8 @@ class _VideoPageState extends State<VideoPage>
   }
 
   void _onBackPressed() {
+    _backPressTimer?.cancel();
+    setState(() => _allowExitOnBack = true);
     unawaited(Navigator.of(context).maybePop());
   }
 
@@ -309,11 +314,26 @@ class _VideoPageState extends State<VideoPage>
   @override
   Widget build(BuildContext context) {
     return PopScope(
+      canPop: _allowExitOnBack,
       onPopInvokedWithResult: (bool didPop, Object? result) {
         if (didPop) {
+          _backPressTimer?.cancel();
           setState(() => _isExiting = true);
           playerController.beginShutdown();
+          return;
         }
+        if (_sidePanelKey.currentState?.isOpen ?? false) {
+          _sidePanelKey.currentState?.close();
+          return;
+        }
+        KazumiDialog.showToast(message: '再按一次返回退出播放');
+        _backPressTimer?.cancel();
+        setState(() => _allowExitOnBack = true);
+        _backPressTimer = Timer(const Duration(seconds: 2), () {
+          if (mounted) {
+            setState(() => _allowExitOnBack = false);
+          }
+        });
       },
       child: Observer(builder: (context) {
         final bool isPip = videoPageController.isPip;

@@ -143,15 +143,28 @@ class _AppWidgetState extends State<AppWidget>
     Color? color,
     ColorScheme? colorScheme,
   }) {
+    final isDark = brightness == Brightness.dark;
+    final focusSide = WidgetStateProperty.resolveWith<BorderSide?>(
+      (states) => states.contains(WidgetState.focused)
+          ? BorderSide(
+              color: isDark ? const Color(0xFFFFD54F) : Colors.black87,
+              width: 2.5,
+            )
+          : null,
+    );
+    final focusButtonStyle = ButtonStyle(side: focusSide);
     return ThemeData(
       useMaterial3: true,
       fontFamily: fontFamily,
       brightness: brightness,
       colorSchemeSeed: color,
       colorScheme: colorScheme,
-      focusColor: brightness == Brightness.dark
-          ? Colors.white.withValues(alpha: 0.24)
-          : Colors.black.withValues(alpha: 0.14),
+      focusColor: isDark
+          ? const Color(0x66FFD54F)
+          : Colors.black.withValues(alpha: 0.20),
+      iconButtonTheme: IconButtonThemeData(style: focusButtonStyle),
+      textButtonTheme: TextButtonThemeData(style: focusButtonStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: focusButtonStyle),
       progressIndicatorTheme: progressIndicatorTheme2024,
       sliderTheme: sliderTheme2024,
       pageTransitionsTheme: pageTransitionsTheme2024,

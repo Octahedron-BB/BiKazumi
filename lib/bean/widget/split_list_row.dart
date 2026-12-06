@@ -130,7 +130,12 @@ class _SplitListRowState extends State<SplitListRow> {
             ),
             shape: RoundedRectangleBorder(
               side: _states.value.contains(WidgetState.focused)
-                  ? BorderSide(color: colors.primary, width: 2.5)
+                  ? BorderSide(
+                      color: theme.brightness == Brightness.dark
+                          ? const Color(0xFFFFD54F)
+                          : colors.primary,
+                      width: 2.5,
+                    )
                   : BorderSide.none,
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(math.max(top, 0)),

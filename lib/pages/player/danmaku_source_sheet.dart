@@ -19,6 +19,7 @@ import 'package:kazumi/pages/player/controller/player_danmaku_controller.dart';
 import 'package:kazumi/request/apis/danmaku_api.dart';
 import 'package:kazumi/services/logging/logger.dart';
 import 'package:kazumi/services/storage/storage.dart';
+import 'package:kazumi/utils/tv_focus_helper.dart';
 
 const _episodeToolThreshold = 25;
 const _episodeSegmentSize = 100;
@@ -98,6 +99,7 @@ class _DanmakuSourceSheet extends StatefulWidget {
 class _DanmakuSourceSheetState extends State<_DanmakuSourceSheet> {
   late final _keywordController =
       TextEditingController(text: widget.initialKeyword);
+  final _keywordFocus = FocusNode();
   final _episodeSearchController = TextEditingController();
   final _episodeJumpController = TextEditingController();
   final _episodeScrollController = ScrollController();
@@ -122,6 +124,7 @@ class _DanmakuSourceSheetState extends State<_DanmakuSourceSheet> {
 
   @override
   void dispose() {
+    _keywordFocus.dispose();
     _keywordController.dispose();
     _episodeSearchController.dispose();
     _episodeJumpController.dispose();
@@ -363,21 +366,25 @@ class _DanmakuSourceSheetState extends State<_DanmakuSourceSheet> {
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
           child: ValueListenableBuilder<TextEditingValue>(
             valueListenable: _keywordController,
-            builder: (context, value, _) => TextField(
-              controller: _keywordController,
-              autofocus: true,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _searchAnime(),
-              decoration: InputDecoration(
-                hintText: '番剧名称',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: value.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: '清空',
-                        onPressed: () => _keywordController.clear(),
-                        icon: const Icon(Icons.close, size: 18),
-                      ),
+            builder: (context, value, _) => TvVerticalArrowTraversal(
+              focusNode: _keywordFocus,
+              child: TextField(
+                focusNode: _keywordFocus,
+                controller: _keywordController,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _searchAnime(),
+                decoration: InputDecoration(
+                  hintText: '番剧名称',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: value.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: '清空',
+                          onPressed: () => _keywordController.clear(),
+                          icon: const Icon(Icons.close, size: 18),
+                        ),
+                ),
               ),
             ),
           ),

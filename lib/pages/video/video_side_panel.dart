@@ -37,6 +37,8 @@ class VideoSidePanelState extends State<VideoSidePanel>
       _animation.status == AnimationStatus.forward ||
       _animation.status == AnimationStatus.completed;
 
+  bool get isOpen => _isOpening;
+
   void toggle() {
     if (_isOpening) {
       close();
