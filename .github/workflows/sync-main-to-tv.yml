@@ -1,4 +1,4 @@
-name: Auto PR main to tv-armv7
+name: Auto Sync Upstream & PR to tv-armv7
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
@@ -18,21 +18,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check main vs tv-armv7 and create PR if needed
+      - name: Sync fork main from upstream and create/update PR to tv-armv7
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          SYNC_FAILED=0
+          if SYNC_OUT=$(gh api -X POST "/repos/${{ github.repository }}/merge-upstream" -f branch=main 2>&1); then
+            echo "Upstream sync succeeded: $SYNC_OUT"
+          else
+            SYNC_FAILED=1
+            echo "::warning::Failed to auto-sync main with upstream ($SYNC_OUT). If upstream modified .github/workflows/, GITHUB_TOKEN lacks workflows permission and you need to click 'Sync fork' manually on GitHub."
+          fi
+
           git fetch origin main tv-armv7
           AHEAD_COUNT=$(git rev-list --count origin/tv-armv7..origin/main)
           echo "Commits in main not yet in tv-armv7: $AHEAD_COUNT"
           if [ "$AHEAD_COUNT" -eq 0 ]; then
             echo "tv-armv7 is already up to date with main."
-            exit 0
-          fi
-
-          EXISTING_PR=$(gh pr list --base tv-armv7 --head main --state open --json number --jq 'length')
-          if [ "$EXISTING_PR" -gt 0 ]; then
-            echo "An open PR from main to tv-armv7 already exists."
+            [ "$SYNC_FAILED" -ne 0 ] && exit 1
             exit 0
           fi
 
@@ -58,8 +61,18 @@ jobs:
             BODY="${BODY}✅ 无合并冲突，可以直接点击 **Merge pull request** 完成同步并触发编译。"
           fi
 
-          gh pr create \
-            --base tv-armv7 \
-            --head main \
-            --title "chore: sync main into tv-armv7" \
-            --body "$BODY"
+          EXISTING_PR=$(gh pr list --base tv-armv7 --head main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updating existing PR #$EXISTING_PR"
+            gh pr edit "$EXISTING_PR" --body "$BODY"
+          else
+            gh pr create \
+              --base tv-armv7 \
+              --head main \
+              --title "chore: sync main into tv-armv7" \
+              --body "$BODY"
+          fi
+
+          if [ "$SYNC_FAILED" -ne 0 ]; then
+            exit 1
+          fi

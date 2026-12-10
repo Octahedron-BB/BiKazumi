@@ -6,6 +6,7 @@ on:
       - tv-armv7
     paths-ignore:
       - '**.md'
+      - '.github/workflows/sync-main-to-tv.yml'
   workflow_dispatch:
 
 permissions:
