@@ -117,6 +117,7 @@ class _SearchResultGrid extends StatelessWidget {
               6),
       itemCount: items.length,
       itemBuilder: (_, index) => _SearchResultCard(
+          key: ValueKey(items[index].id),
           item: items[index],
           showRating: showRating,
           titleHeight: titleHeight,
@@ -127,6 +128,7 @@ class _SearchResultGrid extends StatelessWidget {
 
 class _SearchResultCard extends StatelessWidget {
   const _SearchResultCard({
+    super.key,
     required this.item,
     required this.showRating,
     required this.titleHeight,

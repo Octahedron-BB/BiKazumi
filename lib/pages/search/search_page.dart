@@ -18,6 +18,7 @@ import 'package:kazumi/services/storage/storage.dart';
 import 'package:kazumi/utils/constants.dart';
 import 'package:kazumi/utils/date_time.dart';
 import 'package:kazumi/utils/search_parser.dart';
+import 'package:kazumi/utils/tv_focus_helper.dart';
 
 part 'search_filter_sheet.dart';
 part 'search_widgets.dart';
@@ -135,37 +136,50 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Widget _searchField() {
-    final colors = Theme.of(context).colorScheme;
-    return ValueListenableBuilder<TextEditingValue>(
-      valueListenable: _input,
-      builder: (context, value, child) => SearchBar(
-        controller: _input,
-        focusNode: _inputFocus,
-        hintText: '搜索番剧名称',
-        textInputAction: TextInputAction.search,
-        constraints: const BoxConstraints(minHeight: 64),
-        elevation: const WidgetStatePropertyAll(0),
-        backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerHigh),
-        padding:
-            const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
-        leading: IconButton(
-          tooltip: '搜索',
-          onPressed: () => _submit(_input.text),
-          icon: const Icon(Icons.search_rounded),
-        ),
-        trailing: [
-          if (value.text.isNotEmpty || _hasSearched)
-            IconButton(
-                tooltip: '清空搜索',
-                onPressed: _clearSearch,
-                icon: const Icon(Icons.close_rounded)),
-          IconButton(
-            tooltip: '以图搜番',
-            onPressed: _imageSearch,
-            icon: const Icon(Icons.image_search_rounded),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    return TvVerticalArrowTraversal(
+      focusNode: _inputFocus,
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _input,
+        builder: (context, value, child) => SearchBar(
+          controller: _input,
+          focusNode: _inputFocus,
+          hintText: '搜索番剧名称',
+          textInputAction: TextInputAction.search,
+          constraints: const BoxConstraints(minHeight: 64),
+          elevation: const WidgetStatePropertyAll(0),
+          backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerHigh),
+          side: WidgetStateProperty.resolveWith<BorderSide?>(
+            (states) => states.contains(WidgetState.focused)
+                ? BorderSide(
+                    color: isDark ? const Color(0xFFFFD54F) : Colors.black87,
+                    width: 2.5,
+                  )
+                : null,
           ),
-        ],
-        onSubmitted: _submit,
+          padding:
+              const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
+          leading: IconButton(
+            tooltip: '搜索',
+            onPressed: () => _submit(_input.text),
+            icon: const Icon(Icons.search_rounded),
+          ),
+          trailing: [
+            if (value.text.isNotEmpty || _hasSearched)
+              IconButton(
+                  tooltip: '清空搜索',
+                  onPressed: _clearSearch,
+                  icon: const Icon(Icons.close_rounded)),
+            IconButton(
+              tooltip: '以图搜番',
+              onPressed: _imageSearch,
+              icon: const Icon(Icons.image_search_rounded),
+            ),
+          ],
+          onSubmitted: _submit,
+        ),
       ),
     );
   }
@@ -342,8 +356,11 @@ class _SearchPageState extends State<SearchPage> {
           showRating: GStorage.getSetting(SettingsKeys.showRating),
         ),
       if (allItems.isNotEmpty || !failed)
-        SliverToBoxAdapter(
-            child: Padding(
+        SliverLayoutBuilder(
+          builder: (context, constraints) => SliverToBoxAdapter(
+            child: ExcludeFocus(
+              excluding: constraints.remainingPaintExtent <= 0,
+              child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Center(
                   child: busy
@@ -363,7 +380,11 @@ class _SearchPageState extends State<SearchPage> {
                                       color: Theme.of(context)
                                           .colorScheme
                                           .onSurfaceVariant)),
-                ))),
+                ),
+              ),
+            ),
+          ),
+        ),
     ];
   }
 
@@ -384,13 +405,16 @@ class _SearchPageState extends State<SearchPage> {
                 MediaQuery.textScalerOf(context).scale(16) <= 24;
             Widget scrollView(List<Widget> slivers) => CustomScrollView(
                   controller: _scroll,
+                  cacheExtent: 600,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(inset, 0, inset, 24),
-                      sliver: SliverMainAxisGroup(slivers: slivers),
-                    )
+                    for (final sliver in slivers)
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(horizontal: inset),
+                        sliver: sliver,
+                      ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
                   ],
                 );
             return Column(children: [
